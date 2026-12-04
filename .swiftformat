@@ -1,6 +1,6 @@
 # file options
 --symlinks ignore
---swiftversion 5.1
+--swiftversion 6.0
 
 # rules
 --enable isEmpty
@@ -28,4 +28,4 @@
 --disable redundantReturn
 
 # excludes
---exclude Pods, R.generated.swift, Package.swift
+--exclude Package.swift
