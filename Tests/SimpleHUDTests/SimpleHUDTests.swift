@@ -66,6 +66,29 @@ final class SimpleHUDTests: XCTestCase {
         XCTAssertEqual(hud.subviews.count, 2, "bezel and icon")
     }
 
+    // MARK: - Progress
+
+    func testInvalidProgressValuesAreClampedBeforeFormatting() throws {
+        let container = self.makeContainer()
+        let hud = SimpleHUD()
+        let cases: [(input: CGFloat, value: CGFloat, text: String)] = [(.nan, 0, "0%"),
+                                                                       (.infinity, 1, "100%"),
+                                                                       (-.infinity, 0, "0%"),
+                                                                       (1.5, 1, "100%"),
+                                                                       (-0.5, 0, "0%"),
+                                                                       (.signalingNaN, 0, "0%"),
+                                                                       (0.5, 0.5, "50%")]
+
+        // Each value as the first progress of a fresh HUD.
+        for testCase in cases {
+            hud.show(at: container, type: .progress(value: testCase.input))
+            let indicator = try XCTUnwrap(hud.presentation?.progress)
+            XCTAssertEqual(indicator.label.text, testCase.text, "fresh HUD, input \(testCase.input)")
+            XCTAssertEqual(indicator.ringLayer.strokeEnd, testCase.value, "fresh HUD, input \(testCase.input)")
+            hud.dismiss()
+        }
+    }
+
     // MARK: - Layout
 
     func testHUDCoversAnOffsetContainerAndCentersContentAfterResize() {
@@ -92,6 +115,22 @@ final class SimpleHUDTests: XCTestCase {
         }
     }
 
+    func testProgressContentIsCenteredInTheContainer() {
+        let parent = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        let container = UIView(frame: CGRect(x: 50, y: 200, width: 250, height: 180))
+        parent.addSubview(container)
+        let hud = SimpleHUD()
+
+        hud.show(at: container, type: .progress(value: 0.5), withBezels: false)
+        parent.layoutIfNeeded()
+
+        let center = CGPoint(x: container.bounds.midX, y: container.bounds.midY)
+        XCTAssertEqual(hud.subviews.count, 2, "ring and label without a bezel")
+        for view in hud.subviews {
+            XCTAssertEqual(hud.convert(view.center, to: container), center)
+        }
+    }
+
     func testHUDInAScrollViewStaysOverTheVisibleArea() {
         let scrollView = UIScrollView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         scrollView.contentSize = CGSize(width: 320, height: 2000)
@@ -113,6 +152,7 @@ final class SimpleHUDTests: XCTestCase {
     func testDefaultAppearance() {
         let hud = SimpleHUD()
         XCTAssertEqual(hud.backgroundColor, UIColor.black.withAlphaComponent(0.2))
+        XCTAssertEqual(SimpleHUD.percentText(for: 0.5), "50%")
     }
 
     // MARK: - Helpers
