@@ -43,3 +43,29 @@ targets: [
     ),
 ]
 ```
+
+## 📝 How
+
+### Code Implementation
+
+`SimpleHUD` is a UIKit view that runs on the main actor. Create, show and dismiss it on the main thread, for example from a view controller.
+
+```swift
+import SimpleHUD
+```
+
+```swift
+var simpleHUD: SimpleHUD = SimpleHUD()
+```
+
+Show HUD. The HUD covers the view you pass, centers its content in that view and follows it when it resizes. Showing it again replaces the visible HUD.
+
+```swift
+self.simpleHUD.show(at: self.view)
+```
+
+Dismiss HUD
+
+```swift
+self.simpleHUD.dismiss()
+```
