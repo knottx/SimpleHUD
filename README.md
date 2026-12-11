@@ -115,3 +115,13 @@ self.simpleHUD.show(at: self.view, type: .progress(value: 0.42))
 ```swift
 self.simpleHUD.show(at: self.view, type: .icon(UIImage(systemName: "checkmark")))
 ```
+
+### Calling from background work
+
+`show` and `dismiss` take effect immediately and must run on the main actor. From a completion handler on another queue, hop to the main actor first:
+
+```swift
+Task { @MainActor in
+    self.simpleHUD.dismiss()
+}
+```
