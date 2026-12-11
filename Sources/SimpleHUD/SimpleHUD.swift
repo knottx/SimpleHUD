@@ -16,6 +16,7 @@ public enum SimpleHUDType: Sendable {
     case circleRotateChase
     case circleSpinFade
     case threeDots
+    case fiveBars
 }
 
 /// A HUD overlay that covers a container view and shows a loading animation.
@@ -113,6 +114,8 @@ extension SimpleHUD {
             addCentered(self.circleSpinFadeView(tintColor: tintColor))
         case .threeDots:
             addCentered(self.threeDotsView(tintColor: tintColor))
+        case .fiveBars:
+            addCentered(self.fiveBarsView(tintColor: tintColor))
         }
 
         self.presentation = Presentation(items: items)
@@ -346,6 +349,44 @@ extension SimpleHUD {
             let layer = CAShapeLayer()
             layer.frame = CGRect(x: (radius + spacing) * CGFloat(i), y: ypos, width: radius, height: radius)
             layer.path = path.cgPath
+            layer.fillColor = tintColor.cgColor
+
+            animation.beginTime = beginTime - beginTimes[i]
+
+            layer.add(animation, forKey: "animation")
+            animationView.layer.addSublayer(layer)
+        }
+
+        return animationView
+    }
+
+    private func fiveBarsView(tintColor: UIColor) -> UIView {
+        let width = CGFloat(40)
+        let height = CGFloat(24)
+
+        let lineWidth = width / 9
+
+        let beginTime = CACurrentMediaTime()
+        let beginTimes = [0.5, 0.4, 0.3, 0.2, 0.1]
+        let timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.68, 0.18, 1.08)
+
+        let animation = CAKeyframeAnimation(keyPath: "transform.scale.y")
+        animation.keyTimes = [0, 0.5, 1]
+        animation.timingFunctions = [timingFunction, timingFunction]
+        animation.values = [1, 0.4, 1]
+        animation.duration = 1
+        animation.repeatCount = .infinity
+        animation.isRemovedOnCompletion = false
+
+        let path = UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: lineWidth, height: height), cornerRadius: width / 2)
+
+        let animationView = UIView(frame: CGRect(origin: .zero, size: CGSize(width: width, height: height)))
+
+        for i in 0..<5 {
+            let layer = CAShapeLayer()
+            layer.frame = CGRect(x: lineWidth * 2 * CGFloat(i), y: 0, width: lineWidth, height: height)
+            layer.path = path.cgPath
+            layer.backgroundColor = nil
             layer.fillColor = tintColor.cgColor
 
             animation.beginTime = beginTime - beginTimes[i]
