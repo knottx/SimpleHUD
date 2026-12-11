@@ -13,6 +13,7 @@ import UIKit
 public enum SimpleHUDType: Sendable {
     case activityIndicator
     case circleStroke
+    case circleRotateChase
 }
 
 /// A HUD overlay that covers a container view and shows a loading animation.
@@ -104,6 +105,8 @@ extension SimpleHUD {
             addCentered(self.activityIndicatorView(tintColor: tintColor), offset: CGPoint(x: 1.5, y: 1.5))
         case .circleStroke:
             addCentered(self.circleStrokeView(tintColor: tintColor))
+        case .circleRotateChase:
+            addCentered(self.circleRotateChaseView(tintColor: tintColor))
         }
 
         self.presentation = Presentation(items: items)
@@ -201,6 +204,59 @@ extension SimpleHUD {
 
         let animationView = UIView(frame: CGRect(origin: .zero, size: CGSize(width: width, height: height)))
         animationView.layer.addSublayer(layer)
+        return animationView
+    }
+
+    private func circleRotateChaseView(tintColor: UIColor) -> UIView {
+        let width = CGFloat(40)
+        let height = CGFloat(40)
+
+        let spacing: CGFloat = 3
+        let radius = (width - 4 * spacing) / 3.5
+        let radiusX = (width - radius) / 2
+
+        let duration: CFTimeInterval = 1.5
+
+        let path = UIBezierPath(arcCenter: CGPoint(x: radius / 2, y: radius / 2),
+                                radius: radius / 2, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
+
+        let pathPosition = UIBezierPath(arcCenter: CGPoint(x: width / 2, y: height / 2),
+                                        radius: radiusX, startAngle: 1.5 * .pi, endAngle: 3.5 * .pi, clockwise: true)
+
+        let animationView = UIView(frame: CGRect(origin: .zero, size: CGSize(width: width, height: height)))
+
+        for i in 0..<5 {
+            let rate = Float(i) * 1 / 5
+            let fromScale = 1 - rate
+            let toScale = 0.2 + rate
+            let timeFunc = CAMediaTimingFunction(controlPoints: 0.5, 0.15 + rate, 0.25, 1)
+
+            let animationScale = CABasicAnimation(keyPath: "transform.scale")
+            animationScale.duration = duration
+            animationScale.repeatCount = HUGE
+            animationScale.fromValue = fromScale
+            animationScale.toValue = toScale
+
+            let animationPosition = CAKeyframeAnimation(keyPath: "position")
+            animationPosition.duration = duration
+            animationPosition.repeatCount = HUGE
+            animationPosition.path = pathPosition.cgPath
+
+            let animation = CAAnimationGroup()
+            animation.animations = [animationScale, animationPosition]
+            animation.timingFunction = timeFunc
+            animation.duration = duration
+            animation.repeatCount = .infinity
+            animation.isRemovedOnCompletion = false
+
+            let layer = CAShapeLayer()
+            layer.frame = CGRect(x: 0, y: 0, width: radius, height: radius)
+            layer.path = path.cgPath
+            layer.fillColor = tintColor.cgColor
+            layer.add(animation, forKey: "animation")
+            animationView.layer.addSublayer(layer)
+        }
+
         return animationView
     }
 }
