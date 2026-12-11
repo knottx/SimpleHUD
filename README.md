@@ -126,6 +126,10 @@ Task { @MainActor in
 }
 ```
 
+## 📱 Example
+
+`Example/SimpleHUDExample.xcodeproj` is a UIKit demo app that uses this package from the local checkout. Open it and run the `SimpleHUDExample` scheme.
+
 ## 🧪 Tests
 
 The library is UIKit-only, so run the tests on an iOS Simulator. `swift test` on macOS builds an empty module.
