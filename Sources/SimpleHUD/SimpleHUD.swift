@@ -109,15 +109,26 @@ extension SimpleHUD {
     }
 
     /// Adds the HUD to `container` and pins it to the container's bounds, so it follows the container when it
-    /// resizes.
+    /// resizes. A `UIScrollView` is pinned through its `frameLayoutGuide`, which keeps the HUD over the visible
+    /// area instead of attaching it to the scrollable content.
     private func attach(to container: UIView) {
         self.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(self)
 
-        NSLayoutConstraint.activate([self.topAnchor.constraint(equalTo: container.topAnchor),
-                                     self.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-                                     self.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-                                     self.trailingAnchor.constraint(equalTo: container.trailingAnchor)])
+        let constraints: [NSLayoutConstraint]
+        if let scrollView = container as? UIScrollView {
+            let guide = scrollView.frameLayoutGuide
+            constraints = [self.topAnchor.constraint(equalTo: guide.topAnchor),
+                           self.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
+                           self.bottomAnchor.constraint(equalTo: guide.bottomAnchor),
+                           self.trailingAnchor.constraint(equalTo: guide.trailingAnchor)]
+        } else {
+            constraints = [self.topAnchor.constraint(equalTo: container.topAnchor),
+                           self.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+                           self.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+                           self.trailingAnchor.constraint(equalTo: container.trailingAnchor)]
+        }
+        NSLayoutConstraint.activate(constraints)
     }
 }
 

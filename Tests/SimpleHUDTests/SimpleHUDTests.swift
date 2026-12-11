@@ -40,6 +40,22 @@ final class SimpleHUDTests: XCTestCase {
         }
     }
 
+    func testHUDInAScrollViewStaysOverTheVisibleArea() {
+        let scrollView = UIScrollView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        scrollView.contentSize = CGSize(width: 320, height: 2000)
+        scrollView.contentOffset = CGPoint(x: 0, y: 600)
+        let hud = SimpleHUD()
+
+        hud.show(at: scrollView)
+        scrollView.layoutIfNeeded()
+        XCTAssertEqual(hud.frame, scrollView.bounds)
+
+        scrollView.contentOffset = CGPoint(x: 0, y: 900)
+        scrollView.layoutIfNeeded()
+        XCTAssertEqual(hud.frame, scrollView.bounds)
+        XCTAssertEqual(scrollView.contentSize, CGSize(width: 320, height: 2000), "the HUD must not resize the content")
+    }
+
     // MARK: - Defaults
 
     func testDefaultAppearance() {
