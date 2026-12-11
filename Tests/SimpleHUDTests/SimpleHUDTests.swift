@@ -38,6 +38,21 @@ final class SimpleHUDTests: XCTestCase {
         XCTAssertNil(hud.superview, "dismissing a hidden HUD does nothing")
     }
 
+    func testDismissFollowedByShowKeepsTheNewHUD() {
+        let container = self.makeContainer()
+        let hud = SimpleHUD()
+
+        hud.show(at: container)
+        hud.dismiss()
+        XCTAssertNil(hud.superview, "dismiss must remove the HUD immediately")
+
+        hud.show(at: container, type: .threeDots)
+        self.spinMainRunLoop()
+
+        XCTAssertTrue(hud.superview === container, "a queued dismissal must not remove the newer HUD")
+        XCTAssertEqual(hud.subviews.count, 2)
+    }
+
     // MARK: - Layout
 
     func testHUDCoversAnOffsetContainerAndCentersContentAfterResize() {
@@ -91,6 +106,11 @@ final class SimpleHUDTests: XCTestCase {
 
     private func makeContainer() -> UIView {
         UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+    }
+
+    /// Lets queued main-queue work run, so a deferred dismissal would have a chance to act.
+    private func spinMainRunLoop(for interval: TimeInterval = 0.05) {
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: interval))
     }
 }
 

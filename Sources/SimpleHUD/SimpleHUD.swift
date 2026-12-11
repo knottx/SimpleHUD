@@ -15,6 +15,7 @@ public enum SimpleHUDType: Sendable {
     case circleStroke
     case circleRotateChase
     case circleSpinFade
+    case threeDots
 }
 
 /// A HUD overlay that covers a container view and shows a loading animation.
@@ -110,6 +111,8 @@ extension SimpleHUD {
             addCentered(self.circleRotateChaseView(tintColor: tintColor))
         case .circleSpinFade:
             addCentered(self.circleSpinFadeView(tintColor: tintColor))
+        case .threeDots:
+            addCentered(self.threeDotsView(tintColor: tintColor))
         }
 
         self.presentation = Presentation(items: items)
@@ -304,6 +307,46 @@ extension SimpleHUD {
             layer.fillColor = tintColor.cgColor
             layer.backgroundColor = nil
             layer.frame = CGRect(x: radiusX * (cos(angle) + 1), y: radiusX * (sin(angle) + 1), width: radius, height: radius)
+
+            animation.beginTime = beginTime - beginTimes[i]
+
+            layer.add(animation, forKey: "animation")
+            animationView.layer.addSublayer(layer)
+        }
+
+        return animationView
+    }
+
+    private func threeDotsView(tintColor: UIColor) -> UIView {
+        let width = CGFloat(40)
+        let height = CGFloat(40)
+
+        let spacing: CGFloat = 3
+        let radius: CGFloat = (width - spacing * 2) / 3
+        let ypos: CGFloat = (height - radius) / 2
+
+        let beginTime = CACurrentMediaTime()
+        let beginTimes = [0.36, 0.24, 0.12]
+        let timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 0.68, 0.18, 1.08)
+
+        let animation = CAKeyframeAnimation(keyPath: "transform.scale")
+        animation.keyTimes = [0, 0.5, 1]
+        animation.timingFunctions = [timingFunction, timingFunction]
+        animation.values = [1, 0.3, 1]
+        animation.duration = 1
+        animation.repeatCount = .infinity
+        animation.isRemovedOnCompletion = false
+
+        let path = UIBezierPath(arcCenter: CGPoint(x: radius / 2, y: radius / 2),
+                                radius: radius / 2, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
+
+        let animationView = UIView(frame: CGRect(origin: .zero, size: CGSize(width: width, height: height)))
+
+        for i in 0..<3 {
+            let layer = CAShapeLayer()
+            layer.frame = CGRect(x: (radius + spacing) * CGFloat(i), y: ypos, width: radius, height: radius)
+            layer.path = path.cgPath
+            layer.fillColor = tintColor.cgColor
 
             animation.beginTime = beginTime - beginTimes[i]
 
