@@ -14,6 +14,32 @@ import XCTest
 
 @MainActor
 final class SimpleHUDTests: XCTestCase {
+    // MARK: - Layout
+
+    func testHUDCoversAnOffsetContainerAndCentersContentAfterResize() {
+        let parent = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        let container = UIView(frame: CGRect(x: 30, y: 120, width: 200, height: 300))
+        parent.addSubview(container)
+        let hud = SimpleHUD()
+
+        hud.show(at: container, type: .activityIndicator, bezelsSize: CGSize(width: 90, height: 70))
+        let views = hud.subviews
+        XCTAssertEqual(views.count, 2)
+
+        for frame in [container.frame, CGRect(x: 10, y: 40, width: 320, height: 240)] {
+            container.frame = frame
+            parent.layoutIfNeeded()
+
+            XCTAssertEqual(hud.frame, container.bounds, "the HUD must cover exactly the container")
+            let center = CGPoint(x: container.bounds.midX, y: container.bounds.midY)
+            XCTAssertEqual(hud.convert(views[0].center, to: container), center, "bezel, container \(frame)")
+            XCTAssertEqual(views[0].bounds.size, CGSize(width: 90, height: 70))
+            XCTAssertEqual(hud.convert(views[1].center, to: container),
+                           CGPoint(x: center.x + 1.5, y: center.y + 1.5),
+                           "activity indicator keeps its 1.5 pt optical offset, container \(frame)")
+        }
+    }
+
     // MARK: - Defaults
 
     func testDefaultAppearance() {
