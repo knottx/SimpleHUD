@@ -109,3 +109,9 @@ Call `show(at:type:)` again for every progress update. While the progress HUD is
 ```swift
 self.simpleHUD.show(at: self.view, type: .progress(value: 0.42))
 ```
+
+### Icon
+
+```swift
+self.simpleHUD.show(at: self.view, type: .icon(UIImage(systemName: "checkmark")))
+```
