@@ -17,9 +17,10 @@ public enum SimpleHUDType: Sendable {
     case circleSpinFade
     case threeDots
     case fiveBars
+    case icon(_ image: UIImage?)
 }
 
-/// A HUD overlay that covers a container view and shows a loading animation.
+/// A HUD overlay that covers a container view and shows a loading animation or an icon.
 ///
 /// Each `show(at:)` replaces the visible HUD, and one `dismiss()` removes it. All members must be used from the
 /// main actor.
@@ -116,6 +117,8 @@ extension SimpleHUD {
             addCentered(self.threeDotsView(tintColor: tintColor))
         case .fiveBars:
             addCentered(self.fiveBarsView(tintColor: tintColor))
+        case let .icon(image):
+            addCentered(self.iconView(image: image, tintColor: tintColor))
         }
 
         self.presentation = Presentation(items: items)
@@ -396,6 +399,14 @@ extension SimpleHUD {
         }
 
         return animationView
+    }
+
+    private func iconView(image: UIImage?, tintColor: UIColor) -> UIView {
+        let iconImageView = UIImageView(frame: CGRect(origin: .zero, size: CGSize(width: 40, height: 40)))
+        iconImageView.image = image
+        iconImageView.tintColor = tintColor
+        iconImageView.contentMode = .scaleAspectFit
+        return iconImageView
     }
 }
 
