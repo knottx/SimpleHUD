@@ -13,6 +13,8 @@ import UIKit
 final class ViewController: UIViewController {
     var simpleHUD: SimpleHUD = .init()
 
+    /// A container that is offset inside the screen, to show that the HUD is centered in the view it is shown at.
+    private let cardView = UIView()
     private var demoTask: Task<Void, Never>?
 
     override func viewDidLoad() {
@@ -40,6 +42,16 @@ final class ViewController: UIViewController {
         }
         stackView.addArrangedSubview(self.makeButton("progress") { [weak self] in
             self?.showProgress()
+        })
+
+        stackView.addArrangedSubview(self.makeHeader("Offset container"))
+        self.cardView.backgroundColor = .secondarySystemBackground
+        self.cardView.layer.cornerRadius = 12
+        self.cardView.heightAnchor.constraint(equalToConstant: 160).isActive = true
+        stackView.addArrangedSubview(self.cardView)
+        stackView.addArrangedSubview(self.makeButton("HUD in the card") { [weak self] in
+            guard let self else { return }
+            self.showBriefly(at: self.cardView, type: .circleSpinFade, withBezels: false)
         })
 
         let scrollView = UIScrollView()
