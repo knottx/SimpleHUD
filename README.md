@@ -101,3 +101,11 @@ SimpleHUDType
 .progress(value: CGFloat)
 .icon(_ image: UIImage?)
 ```
+
+### Progress
+
+Call `show(at:type:)` again for every progress update. While the progress HUD is visible in the same view with the same color and bezel, its ring and percentage label update together. Values are clamped to `0...1`, and NaN shows 0%.
+
+```swift
+self.simpleHUD.show(at: self.view, type: .progress(value: 0.42))
+```
