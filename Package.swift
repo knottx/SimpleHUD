@@ -18,6 +18,10 @@ let package = Package(
         .target(
             name: "SimpleHUD"
         ),
+        .testTarget(
+            name: "SimpleHUDTests",
+            dependencies: ["SimpleHUD"]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )
