@@ -68,6 +68,48 @@ final class SimpleHUDTests: XCTestCase {
 
     // MARK: - Progress
 
+    func testRepeatedProgressUpdatesKeepOneVisibleRingAndLabel() throws {
+        let container = self.makeContainer()
+        let hud = SimpleHUD()
+
+        hud.show(at: container, type: .progress(value: 0.25))
+        let indicator = try XCTUnwrap(hud.presentation?.progress)
+        let visibleViews = hud.subviews
+        XCTAssertEqual(indicator.label.text, "25%")
+
+        for (value, text) in [(CGFloat(0.5), "50%"), (0.75, "75%"), (1, "100%")] {
+            self.spinMainRunLoop()
+            hud.show(at: container, type: .progress(value: value))
+
+            XCTAssertTrue(hud.superview === container, "the HUD must stay visible between updates")
+            XCTAssertTrue(hud.presentation?.progress === indicator, "updates must reuse the visible indicator")
+            XCTAssertEqual(hud.subviews, visibleViews, "no stale or duplicate ring/label views")
+            XCTAssertEqual(indicator.label.text, text)
+            XCTAssertEqual(indicator.ringLayer.strokeEnd, value, "ring and label must show the same value")
+        }
+
+        self.spinMainRunLoop()
+        XCTAssertTrue(hud.superview === container)
+
+        hud.dismiss()
+        XCTAssertNil(hud.superview, "one dismiss hides the progress HUD after any number of updates")
+    }
+
+    func testProgressWithANewAppearanceRebuildsTheIndicator() throws {
+        let container = self.makeContainer()
+        let hud = SimpleHUD()
+
+        hud.show(at: container, type: .progress(value: 0.2), tintColor: .red)
+        let first = try XCTUnwrap(hud.presentation?.progress)
+        hud.show(at: container, type: .progress(value: 0.3), tintColor: .blue)
+        let second = try XCTUnwrap(hud.presentation?.progress)
+
+        XCTAssertFalse(first === second)
+        XCTAssertEqual(second.label.textColor, .blue)
+        XCTAssertEqual(second.label.text, "30%")
+        XCTAssertEqual(hud.subviews.count, 3, "the old ring and label are removed")
+    }
+
     func testInvalidProgressValuesAreClampedBeforeFormatting() throws {
         let container = self.makeContainer()
         let hud = SimpleHUD()
@@ -86,6 +128,17 @@ final class SimpleHUDTests: XCTestCase {
             XCTAssertEqual(indicator.label.text, testCase.text, "fresh HUD, input \(testCase.input)")
             XCTAssertEqual(indicator.ringLayer.strokeEnd, testCase.value, "fresh HUD, input \(testCase.input)")
             hud.dismiss()
+        }
+
+        // The same values as in-place updates of a visible HUD.
+        hud.show(at: container, type: .progress(value: 0.5))
+        let indicator = try XCTUnwrap(hud.presentation?.progress)
+        for testCase in cases {
+            hud.show(at: container, type: .progress(value: testCase.input))
+            XCTAssertTrue(hud.presentation?.progress === indicator)
+            XCTAssertEqual(indicator.value, testCase.value, "update, input \(testCase.input)")
+            XCTAssertEqual(indicator.label.text, testCase.text, "update, input \(testCase.input)")
+            XCTAssertEqual(indicator.ringLayer.strokeEnd, testCase.value, "update, input \(testCase.input)")
         }
     }
 

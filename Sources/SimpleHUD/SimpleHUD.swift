@@ -46,7 +46,8 @@ public class SimpleHUD: UIView {
 
     /// Shows the HUD over `view`, centered in its bounds, and keeps it pinned to `view` while it resizes.
     ///
-    /// A visible HUD is replaced.
+    /// A visible HUD is replaced. Calling `.progress` again with the same container and appearance updates the
+    /// visible ring and label instead.
     public func show(at view: UIView,
                      type: SimpleHUDType = .activityIndicator,
                      tintColor: UIColor = .gray,
@@ -57,6 +58,14 @@ public class SimpleHUD: UIView {
                                     withBezels: withBezels,
                                     bezelsSize: bezelsSize,
                                     bezelsBlurEffect: bezelsBlurEffect)
+        if case let .progress(value) = type,
+           let progress = self.presentation?.progress,
+           self.presentation?.appearance == appearance,
+           self.superview === view {
+            progress.setValue(value)
+            view.bringSubviewToFront(self)
+            return
+        }
         self.dismiss()
         self.present(type, at: view, appearance: appearance)
     }
@@ -72,7 +81,7 @@ public class SimpleHUD: UIView {
 // MARK: - Presentation
 
 extension SimpleHUD {
-    struct Appearance {
+    struct Appearance: Equatable {
         var tintColor: UIColor
         var withBezels: Bool
         var bezelsSize: CGSize
@@ -89,7 +98,9 @@ extension SimpleHUD {
 
     /// The content of one visible HUD, in back-to-front order. The HUD owns these views and removes them together.
     struct Presentation {
+        let appearance: Appearance
         let items: [Item]
+        /// Set for `.progress`, so later progress values update the visible ring and label.
         let progress: ProgressIndicator?
     }
 
@@ -209,7 +220,7 @@ extension SimpleHUD {
             addCentered(self.iconView(image: image, tintColor: tintColor))
         }
 
-        self.presentation = Presentation(items: items, progress: progress)
+        self.presentation = Presentation(appearance: appearance, items: items, progress: progress)
         self.attach(to: container)
         self.setNeedsLayout()
     }
