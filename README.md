@@ -125,3 +125,11 @@ Task { @MainActor in
     self.simpleHUD.dismiss()
 }
 ```
+
+## 🧪 Tests
+
+The library is UIKit-only, so run the tests on an iOS Simulator. `swift test` on macOS builds an empty module.
+
+```sh
+xcodebuild test -scheme SimpleHUD -destination 'platform=iOS Simulator,name=iPhone 17'
+```
