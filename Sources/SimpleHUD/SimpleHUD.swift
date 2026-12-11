@@ -17,10 +17,12 @@ public enum SimpleHUDType: Sendable {
     case circleSpinFade
     case threeDots
     case fiveBars
+    /// A progress ring with a percentage label. `value` is clamped to `0...1`; NaN is shown as 0%.
+    case progress(value: CGFloat)
     case icon(_ image: UIImage?)
 }
 
-/// A HUD overlay that covers a container view and shows a loading animation or an icon.
+/// A HUD overlay that covers a container view and shows a loading animation, a progress ring, or an icon.
 ///
 /// Each `show(at:)` replaces the visible HUD, and one `dismiss()` removes it. All members must be used from the
 /// main actor.
@@ -88,10 +90,90 @@ extension SimpleHUD {
     /// The content of one visible HUD, in back-to-front order. The HUD owns these views and removes them together.
     struct Presentation {
         let items: [Item]
+        let progress: ProgressIndicator?
+    }
+
+    /// The ring and label of a `.progress` HUD. Both are updated from the same clamped value.
+    @MainActor
+    final class ProgressIndicator {
+        let ringView: UIView
+        let ringLayer: CAShapeLayer
+        let label: UILabel
+        private(set) var value: CGFloat = 0
+
+        init(tintColor: UIColor) {
+            let width = CGFloat(50)
+            let height = CGFloat(50)
+
+            let center = CGPoint(x: width / 2, y: height / 2)
+            let radiusCircle = width / 2
+            let radiusProgress = width / 2 - 3
+
+            let pathCircle = UIBezierPath(arcCenter: center, radius: radiusCircle, startAngle: -0.5 * .pi, endAngle: 1.5 * .pi, clockwise: true)
+            let pathProgress = UIBezierPath(arcCenter: center, radius: radiusProgress, startAngle: -0.5 * .pi, endAngle: 1.5 * .pi, clockwise: true)
+
+            let layerCircle = CAShapeLayer()
+            let layerProgress = CAShapeLayer()
+            layerCircle.path = pathCircle.cgPath
+            layerCircle.fillColor = UIColor.clear.cgColor
+            layerCircle.lineWidth = 3
+            layerCircle.strokeColor = tintColor.cgColor
+
+            layerProgress.path = pathProgress.cgPath
+            layerProgress.fillColor = UIColor.clear.cgColor
+            layerProgress.lineWidth = 5
+            layerProgress.strokeColor = tintColor.cgColor
+            layerProgress.strokeEnd = 0
+
+            self.ringView = UIView(frame: CGRect(origin: .zero, size: CGSize(width: width, height: height)))
+            self.ringView.layer.addSublayer(layerCircle)
+            self.ringView.layer.addSublayer(layerProgress)
+            self.ringLayer = layerProgress
+
+            self.label = UILabel(frame: CGRect(origin: .zero, size: CGSize(width: width, height: height)))
+            self.label.textColor = tintColor
+            self.label.textAlignment = .center
+            self.label.font = .systemFont(ofSize: 12)
+        }
+
+        /// Clamps `newValue` to `0...1` (NaN becomes 0), then animates the ring and updates the label to it.
+        func setValue(_ newValue: CGFloat) {
+            let value = SimpleHUD.clampedProgress(newValue)
+            let previous = self.value
+            self.value = value
+            self.label.text = SimpleHUD.percentText(for: value)
+
+            // Keep the model value in sync, without an implicit animation, so the ring stays correct even if
+            // the explicit animation below is removed.
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            self.ringLayer.strokeEnd = value
+            CATransaction.commit()
+
+            let animation = CABasicAnimation(keyPath: "strokeEnd")
+            animation.duration = 0.2
+            animation.fromValue = previous > value ? 0 : previous
+            animation.toValue = value
+            animation.fillMode = .both
+            animation.isRemovedOnCompletion = false
+            self.ringLayer.add(animation, forKey: "animation")
+        }
+    }
+
+    /// Maps any input to a displayable progress: NaN becomes 0 and everything else is clamped to `0...1`.
+    nonisolated static func clampedProgress(_ value: CGFloat) -> CGFloat {
+        guard !value.isNaN else { return 0 }
+        return min(max(value, 0), 1)
+    }
+
+    /// The label text for a value that is already clamped to `0...1`.
+    nonisolated static func percentText(for value: CGFloat) -> String {
+        "\(Int(value * 100))%"
     }
 
     private func present(_ type: SimpleHUDType, at container: UIView, appearance: Appearance) {
         var items: [Item] = []
+        var progress: ProgressIndicator?
 
         func addCentered(_ view: UIView, offset: CGPoint = .zero) {
             self.addSubview(view)
@@ -117,11 +199,17 @@ extension SimpleHUD {
             addCentered(self.threeDotsView(tintColor: tintColor))
         case .fiveBars:
             addCentered(self.fiveBarsView(tintColor: tintColor))
+        case let .progress(value):
+            let indicator = ProgressIndicator(tintColor: tintColor)
+            indicator.setValue(value)
+            addCentered(indicator.ringView)
+            addCentered(indicator.label)
+            progress = indicator
         case let .icon(image):
             addCentered(self.iconView(image: image, tintColor: tintColor))
         }
 
-        self.presentation = Presentation(items: items)
+        self.presentation = Presentation(items: items, progress: progress)
         self.attach(to: container)
         self.setNeedsLayout()
     }
