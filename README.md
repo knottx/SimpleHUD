@@ -69,3 +69,35 @@ Dismiss HUD
 ```swift
 self.simpleHUD.dismiss()
 ```
+
+### Change Simple HUD Type and Color
+
+```swift
+self.simpleHUD.show(at: self.view, type: .circleStroke, tintColor: .systemBlue)
+```
+
+Every parameter after `at:` is optional:
+
+```swift
+self.simpleHUD.show(at: self.view,
+                    type: .threeDots,
+                    tintColor: .white,
+                    withBezels: true,
+                    bezelsSize: CGSize(width: 100, height: 100),
+                    bezelsBlurEffect: .dark)
+```
+
+The defaults are `.activityIndicator`, `.gray`, a bezel, an 80 × 80 bezel size and the `.prominent` blur.
+
+SimpleHUDType
+
+```text
+.activityIndicator
+.circleStroke
+.circleRotateChase
+.circleSpinFade
+.threeDots
+.fiveBars
+.progress(value: CGFloat)
+.icon(_ image: UIImage?)
+```
