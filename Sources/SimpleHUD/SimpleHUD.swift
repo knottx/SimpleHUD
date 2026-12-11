@@ -12,6 +12,7 @@ import UIKit
 
 public enum SimpleHUDType: Sendable {
     case activityIndicator
+    case circleStroke
 }
 
 /// A HUD overlay that covers a container view and shows a loading animation.
@@ -101,6 +102,8 @@ extension SimpleHUD {
         switch type {
         case .activityIndicator:
             addCentered(self.activityIndicatorView(tintColor: tintColor), offset: CGPoint(x: 1.5, y: 1.5))
+        case .circleStroke:
+            addCentered(self.circleStrokeView(tintColor: tintColor))
         }
 
         self.presentation = Presentation(items: items)
@@ -151,6 +154,54 @@ extension SimpleHUD {
         animation.hidesWhenStopped = true
         animation.startAnimating()
         return animation
+    }
+
+    private func circleStrokeView(tintColor: UIColor) -> UIView {
+        let width = CGFloat(40)
+        let height = CGFloat(40)
+
+        let beginTime = 0.5
+        let durationStart = 1.2
+        let durationStop = 0.7
+
+        let animationRotation: CABasicAnimation = .init(keyPath: "transform.rotation")
+        animationRotation.byValue = 2 * Float.pi
+        animationRotation.timingFunction = CAMediaTimingFunction(name: .linear)
+
+        let animationStart: CABasicAnimation = .init(keyPath: "strokeStart")
+        animationStart.duration = durationStart
+        animationStart.timingFunction = CAMediaTimingFunction(controlPoints: 0.4, 0, 0.2, 1)
+        animationStart.fromValue = 0
+        animationStart.toValue = 1
+        animationStart.beginTime = beginTime
+
+        let animationStop: CABasicAnimation = .init(keyPath: "strokeEnd")
+        animationStop.duration = durationStop
+        animationStop.timingFunction = CAMediaTimingFunction(controlPoints: 0.4, 0, 0.2, 1)
+        animationStop.fromValue = 0
+        animationStop.toValue = 1
+
+        let animation: CAAnimationGroup = .init()
+        animation.animations = [animationRotation, animationStop, animationStart]
+        animation.duration = durationStart + beginTime
+        animation.repeatCount = .infinity
+        animation.isRemovedOnCompletion = false
+        animation.fillMode = .forwards
+
+        let path: UIBezierPath = .init(arcCenter: CGPoint(x: width / 2, y: height / 2), radius: width / 2,
+                                       startAngle: -0.5 * .pi, endAngle: 1.5 * .pi, clockwise: true)
+
+        let layer = CAShapeLayer()
+        layer.frame = CGRect(x: 0, y: 0, width: width, height: height)
+        layer.path = path.cgPath
+        layer.fillColor = nil
+        layer.strokeColor = tintColor.cgColor
+        layer.lineWidth = 3
+        layer.add(animation, forKey: "animation")
+
+        let animationView = UIView(frame: CGRect(origin: .zero, size: CGSize(width: width, height: height)))
+        animationView.layer.addSublayer(layer)
+        return animationView
     }
 }
 

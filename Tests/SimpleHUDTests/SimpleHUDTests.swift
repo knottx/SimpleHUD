@@ -14,6 +14,30 @@ import XCTest
 
 @MainActor
 final class SimpleHUDTests: XCTestCase {
+    // MARK: - Show and dismiss
+
+    func testShowReplacesTheVisibleHUDAndOneDismissHidesIt() {
+        let container = self.makeContainer()
+        let hud = SimpleHUD()
+
+        hud.show(at: container)
+        let firstViews = hud.subviews
+        hud.show(at: container, type: .circleStroke)
+
+        XCTAssertTrue(hud.superview === container)
+        XCTAssertEqual(hud.subviews.count, 2, "bezel and indicator of the new HUD only")
+        XCTAssertTrue(firstViews.allSatisfy { $0.superview == nil }, "the replaced HUD's views must be removed")
+        XCTAssertFalse(hud.subviews.contains { $0 is UIActivityIndicatorView })
+
+        hud.dismiss()
+        XCTAssertNil(hud.superview, "one dismiss must hide the HUD")
+        XCTAssertTrue(hud.subviews.isEmpty)
+        XCTAssertNil(hud.presentation)
+
+        hud.dismiss()
+        XCTAssertNil(hud.superview, "dismissing a hidden HUD does nothing")
+    }
+
     // MARK: - Layout
 
     func testHUDCoversAnOffsetContainerAndCentersContentAfterResize() {
@@ -61,6 +85,12 @@ final class SimpleHUDTests: XCTestCase {
     func testDefaultAppearance() {
         let hud = SimpleHUD()
         XCTAssertEqual(hud.backgroundColor, UIColor.black.withAlphaComponent(0.2))
+    }
+
+    // MARK: - Helpers
+
+    private func makeContainer() -> UIView {
+        UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
     }
 }
 
