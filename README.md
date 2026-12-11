@@ -17,3 +17,29 @@ A simple HUD for UIKit.
 - iOS 15.0+
 - Xcode 16.0+ (Swift 6 toolchain)
 - UIKit. Apps can use the Swift 5 or Swift 6 language mode.
+
+## 📲 Installation
+
+SimpleHUD is distributed with Swift Package Manager.
+
+### Xcode
+
+- File > Add Package Dependencies…
+- Add `https://github.com/knottx/SimpleHUD.git`
+- Select "Up to Next Major Version" from "2.0.0" and add the `SimpleHUD` library to your app target
+
+### Package.swift
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/knottx/SimpleHUD.git", from: "2.0.0"),
+],
+targets: [
+    .target(
+        name: "MyApp",
+        dependencies: [
+            .product(name: "SimpleHUD", package: "SimpleHUD"),
+        ]
+    ),
+]
+```
