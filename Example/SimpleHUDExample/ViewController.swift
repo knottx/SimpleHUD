@@ -9,6 +9,7 @@
 import SimpleHUD
 import UIKit
 
+/// Demonstrates every HUD style through the public API, as documented in the README.
 final class ViewController: UIViewController {
     var simpleHUD: SimpleHUD = .init()
 
@@ -37,6 +38,9 @@ final class ViewController: UIViewController {
                 self.showBriefly(at: self.view, type: type)
             })
         }
+        stackView.addArrangedSubview(self.makeButton("progress") { [weak self] in
+            self?.showProgress()
+        })
 
         let scrollView = UIScrollView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false
@@ -61,6 +65,18 @@ final class ViewController: UIViewController {
             guard let self else { return }
             self.simpleHUD.show(at: container, type: type, tintColor: .systemBlue, withBezels: withBezels)
             try await Task.sleep(nanoseconds: 1_500_000_000)
+            self.simpleHUD.dismiss()
+        }
+    }
+
+    /// Feeds the progress HUD from 0% to 100%, then dismisses it.
+    private func showProgress() {
+        self.run { [weak self] in
+            guard let self else { return }
+            for step in 0...20 {
+                self.simpleHUD.show(at: self.view, type: .progress(value: CGFloat(step) / 20), tintColor: .systemBlue)
+                try await Task.sleep(nanoseconds: 100_000_000)
+            }
             self.simpleHUD.dismiss()
         }
     }
