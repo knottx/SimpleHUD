@@ -11,3 +11,9 @@ A simple HUD for UIKit.
 <img src="ReadmeResource/progress.gif" width="150">
 <img src="ReadmeResource/icon.gif" width="150">
 <br>
+
+## 📋 Requirements
+
+- iOS 15.0+
+- Xcode 16.0+ (Swift 6 toolchain)
+- UIKit. Apps can use the Swift 5 or Swift 6 language mode.
