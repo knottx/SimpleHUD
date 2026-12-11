@@ -53,6 +53,19 @@ final class SimpleHUDTests: XCTestCase {
         XCTAssertEqual(hud.subviews.count, 2)
     }
 
+    func testShowMovesTheHUDToANewContainer() {
+        let first = self.makeContainer()
+        let second = self.makeContainer()
+        let hud = SimpleHUD()
+
+        hud.show(at: first)
+        hud.show(at: second, type: .icon(UIImage(systemName: "checkmark")))
+
+        XCTAssertTrue(hud.superview === second)
+        XCTAssertFalse(first.subviews.contains(hud))
+        XCTAssertEqual(hud.subviews.count, 2, "bezel and icon")
+    }
+
     // MARK: - Layout
 
     func testHUDCoversAnOffsetContainerAndCentersContentAfterResize() {
